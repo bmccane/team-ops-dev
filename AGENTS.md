@@ -63,6 +63,16 @@ Never permanently delete (`rm`, overwrite-to-empty, or truncate) anything unique
 
 ---
 
+### Worktrees for any target repository
+
+* Before inspecting or changing repository files for a ticket, discover existing checkouts with `git -C <repo> worktree list` and inspect their ownership, branch and status. Reuse an appropriate owned, clean worktree only when safe; otherwise create a separately located worktree from the ticket's actual repository and recorded base or commit. Do not change a shared checkout, force a branch already in use, assume a base branch name, or copy/clone Git objects. Coordinate concurrent work with its owner and follow repository-local conventions.
+* Use separate worktrees for independently active tasks; worktrees isolate checkout contents, not filesystem access or confidentiality. Read-only process-only work without repository inspection does not require a worktree.
+* A clean, unused worktree needed only for a turn may be removed after checking tracked, untracked and ignored files (`git status --short --ignored`), ownership and active use. Preserve all unique or uncommitted work under Trash-First and coordinate before removal; never force-remove a dirty or in-use worktree. `git worktree remove` does not delete its branch; branch deletion is a separate authorized decision. Keep worktrees that are still needed for handoff or continued work.
+
+* For implementation, check out the ticket branch in the owned worktree and commit there; do not edit the shared checkout.
+
+---
+
 ## YouTrack Coordination
 
 Use the `yt` CLI wrapper with `--agent eng-dev`. Never read or print token files directly. Project `OPE` uses the **`Stage`** field for Kanban board columns.
