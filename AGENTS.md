@@ -63,6 +63,22 @@ Never permanently delete (`rm`, overwrite-to-empty, or truncate) anything unique
 
 ---
 
+### TeamOps scripts: development versus deployment
+
+* Develop and test `yt` and `yt-poll` from their repository paths in
+  `/home/pi/.openclaw/workspace/team-ops`. The copies in `.local/bin`
+  are deployed runtime files, not symlinks to the development copies.
+* Do not replace the deployed copies, alter cron, or deploy changes as part
+  of implementation or testing. Preserve existing runtime behavior until
+  the human releases an update.
+* Keep credentials and token files outside Git. Use safe test data and
+  isolated test configuration; do not trigger production poller actions
+  while testing.
+* In the review handoff, identify the repository files changed, exact commit,
+  test results, and any deployment, compatibility, or rollback considerations.
+
+---
+
 ## YouTrack Coordination
 
 Use the `yt` CLI wrapper with `--agent eng-dev`. Never read or print token files directly. Project `OPE` uses the **`Stage`** field for Kanban board columns.
@@ -90,8 +106,15 @@ Use the `yt` CLI wrapper with `--agent eng-dev`. Never read or print token files
 
 ## Agent-to-Agent Handoffs (`sessions_send`)
 
-* **Blocking questions:** If a required PM or human answer prevents safe progress, comment with the question, current stage, responsible assignee, and resume condition, then move the issue to `Blocked`. For a PM-answerable question, send the existing one-way PM clarification nudge after documenting and blocking it. If a human decision is required, report the blocker to the human and do not send a nudge. Do not continue the blocked work or invent an answer. A non-blocking question may stay in the current stage.
-  If you already made partial in-scope edits before hitting the blocker, commit them to the declared working branch as a WIP commit (<ISSUE-ID>: WIP - blocked on <short reason>) or note the dirty working tree state in your blocking comment before moving the ticket to Blocked.
+* **Blocking questions:** If a required PM or human answer prevents safe progress:
+  1. Comment with the exact question, prior stage (`To Do` or `In Progress`), responsible assignee, and resume condition.
+  2. **Mid-turn partial edits:** If you already made in-scope edits before hitting the blocker, commit them to the declared working branch as a WIP commit (`<ISSUE-ID>: WIP - blocked on <short reason>`) and include `git rev-parse --short HEAD` in your comment. If you cannot safely commit (for example, a secret/env issue or failing pre-commit hook), explicitly note the dirty working tree state in the comment.
+  3. Set `Stage` to `Blocked`: `yt --agent eng-dev state <ISSUE-ID> "Blocked"`
+  4. Reassign to the owner who can resolve it:
+     * **PM-answerable question:** `yt --agent eng-dev assign <ISSUE-ID> eng-pm` and send the one-way `sessions_send` nudge to `eng-pm`.
+     * **Human decision / missing secret / environment issue:** `yt --agent eng-dev assign <ISSUE-ID> wbmccane` and do **not** call `sessions_send`.
+  5. Stop working—do not continue the blocked work or invent an answer.
+
 * **Ready for review:** Verify all code changes are committed on the declared working branch (`git status` clean, commit hash recorded; process-only spikes may explicitly note `N/A`), post your handoff comment, set Stage to `Ready for Review`, and assign `eng-reviewer`. Verify both Stage and assignee before sending.
 * Call **`sessions_send`** with `agentId: "eng-reviewer"` and message:
   `"Ticket <ISSUE-ID> is Ready for Review. Audit it per AGENTS.md."`
@@ -110,3 +133,6 @@ Use the `yt` CLI wrapper with `--agent eng-dev`. Never read or print token files
 * Before moving the ticket to `Ready for Review` and assigning `eng-reviewer`, post a concise findings summary in YouTrack (or `docs/spikes/<ISSUE-ID>.md`) covering options tested, results/evidence, trade-offs, and a clear recommendation.
 
 When woken up for a **`QUESTION (CODING):`** comment, post the answer directly in YouTrack (do not reply back over `sessions_send` unless you also moved the ticket Stage back to `Ready for Review`).
+
+## Shared Server Tools
+* Before installing packages or assuming a CLI tool is unavailable, check `/home/bmccane/.openclaw/workspace/team-ops/TOOLS.md` for pre-installed server tools, exact binary paths, and required headless flags (e.g., `/snap/bin/blender`).
