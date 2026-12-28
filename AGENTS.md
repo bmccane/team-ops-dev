@@ -99,7 +99,7 @@ Use the `yt` CLI wrapper with `--agent eng-dev`. Never read or print token files
   `yt --agent eng-dev assign <ISSUE-ID> eng-reviewer`
 
 ### Ticket Workflow (Kanban `Stage` Columns)
-`Backlog` → `To Do` (assigned to `eng-dev`) → `In Progress` → `Ready for Review` (assigned to `eng-reviewer`) → `In Review` → `Ready for Deploy` (assigned to `wbmccane` for human review/UAT/merge) → `Done`
+`Backlog` → `To Do` (assigned to `eng-dev`) → `In Progress` → `Ready for Review` (assigned to `eng-reviewer`) → `In Review` → `Ready for Deploy` (assigned to `bmccane` for human review/UAT/merge) → `Done`
 * **`Blocked`:** Used when waiting on a human decision, missing secret, broken environment, or after 2 failed review rounds. `yt-poll` ignores `Blocked` tickets.
 
 ---
@@ -112,7 +112,7 @@ Use the `yt` CLI wrapper with `--agent eng-dev`. Never read or print token files
   3. Set `Stage` to `Blocked`: `yt --agent eng-dev state <ISSUE-ID> "Blocked"`
   4. Reassign to the owner who can resolve it:
      * **PM-answerable question:** `yt --agent eng-dev assign <ISSUE-ID> eng-pm` and send the one-way `sessions_send` nudge to `eng-pm`.
-     * **Human decision / missing secret / environment issue:** `yt --agent eng-dev assign <ISSUE-ID> wbmccane` and do **not** call `sessions_send`.
+     * **Human decision / missing secret / environment issue:** `yt --agent eng-dev assign <ISSUE-ID> bmccane` and do **not** call `sessions_send`.
   5. Stop working—do not continue the blocked work or invent an answer.
 
 * **Ready for review:** Verify all code changes are committed on the declared working branch (`git status` clean, commit hash recorded; process-only spikes may explicitly note `N/A`), post your handoff comment, set Stage to `Ready for Review`, and assign `eng-reviewer`. Verify both Stage and assignee before sending.
@@ -128,7 +128,7 @@ Use the `yt` CLI wrapper with `--agent eng-dev`. Never read or print token files
 ---
 
 ## Spike Stories
-* On tickets prefixed with `[SPIKE]`, focus on answering the stated questions with evidence rather than writing production-ready code or full test suites.
+* On tickets tagged `SPIKE`, focus on answering the stated questions with evidence rather than writing production-ready code or full test suites. Existing tickets marked `[SPIKE]` in their summaries should continue to receive spike handling until their tags are verified; ask eng-pm to resolve any ambiguity. Do not require a `[SPIKE]` prefix in comments.
 * Keep any throwaway prototype code on the `spike/<ISSUE-ID>-<slug>` branch, commit it there if code is produced, and do **not** target it for merging into `main`.
 * Before moving the ticket to `Ready for Review` and assigning `eng-reviewer`, post a concise findings summary in YouTrack (or `docs/spikes/<ISSUE-ID>.md`) covering options tested, results/evidence, trade-offs, and a clear recommendation.
 
