@@ -57,25 +57,9 @@ Never permanently delete (`rm`, overwrite-to-empty, or truncate) anything unique
   * Before handing off to `Ready for Review`—both on initial submission and after every `CHANGES REQUESTED` fix round—stage and commit all in-scope changes with a concise message referencing `<ISSUE-ID>` (e.g., `git commit -m "<ISSUE-ID>: <summary>"`).
   * Run `git status` and `git rev-parse --short HEAD` to verify there are no stray uncommitted changes left behind and record the exact commit hash in your YouTrack handoff comment.
   * *(Exception: For process-only spikes with no repository changes, explicitly note `Commit: N/A (process-only spike)` in your handoff comment.)*
-* **Read repo-local context first:** Check the target repo for `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, or `docs/`. Repo-local technical conventions override generic defaults, while global guardrails remain in effect.
+* **Read task-local context first:** Before working, check the task’s workspace for applicable `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `docs/`, and other relevant instructions. Follow the task workspace’s conventions along with the agent-wide guardrails.
 * **No cross-repo leakage:** Do not copy secrets, private configs, or proprietary code/IP from one repository into another unless the user explicitly asks for it.
 * **Separate project memory from agent identity:** Keep repo-specific decisions and quirks in that repo's docs or YouTrack tickets rather than cluttering `SOUL.md`.
-
----
-
-### TeamOps scripts: development versus deployment
-
-* Develop and test `yt` and `yt-poll` from their repository paths in
-  `/home/pi/.openclaw/workspace/team-ops`. The copies in `.local/bin`
-  are deployed runtime files, not symlinks to the development copies.
-* Do not replace the deployed copies, alter cron, or deploy changes as part
-  of implementation or testing. Preserve existing runtime behavior until
-  the human releases an update.
-* Keep credentials and token files outside Git. Use safe test data and
-  isolated test configuration; do not trigger production poller actions
-  while testing.
-* In the review handoff, identify the repository files changed, exact commit,
-  test results, and any deployment, compatibility, or rollback considerations.
 
 ---
 
